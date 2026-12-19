@@ -1,0 +1,96 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PUBG Lobby Spin</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ color:white;
+ background:linear-gradient(160deg,#17212b,#35404b,#111820);
+ min-height:100vh;
+}
+header{
+ padding:22px;
+ background:#111820;
+ display:flex;
+ justify-content:space-between;
+ font-weight:bold;
+}
+.balance{color:#ffd34e}
+main{padding:20px;text-align:center}
+.hero{
+ margin-top:25px;
+ padding:35px 15px;
+ border:1px solid #66717c;
+ border-radius:18px;
+ background:linear-gradient(135deg,#3b4650,#171f27);
+}
+.hero h1{font-size:27px}
+.hero p{color:#c2cbd2}
+.buttons{display:grid;gap:14px;margin-top:25px}
+button{
+ border:0;border-radius:12px;
+ padding:17px;font-size:16px;
+ font-weight:bold;cursor:pointer;
+ background:#e7a82c;color:#171717;
+}
+button:active{transform:scale(.97)}
+.secondary{background:#303d49;color:white}
+#result{
+ margin-top:22px;padding:20px;
+ border-radius:14px;background:#202c36;
+ min-height:65px;
+}
+</style>
+</head>
+<body>
+<header>
+ <span>🎮 LOBBY SPIN</span>
+ <span class="balance">🪙 <span id="coins">1000</span></span>
+</header>
+<main>
+ <div class="hero">
+  <h1>PUBG LOBBY</h1>
+  <p>ТВОЁ ИГРОВОЕ ПРОСТРАНСТВО</p>
+  <div style="font-size:75px">🪖</div>
+  <p>Добро пожаловать, игрок!</p>
+ </div>
+ <h2>🎰 ИГРОВЫЕ РУЛЕТКИ</h2>
+ <div class="buttons">
+  <button onclick="spin(100,'Обычная рулетка')">Обычная — 100 🪙</button>
+  <button onclick="spin(300,'Элитная рулетка')">Элитная — 300 🪙</button>
+  <button onclick="spin(500,'Легендарная рулетка')">Легендарная — 500 🪙</button>
+  <button class="secondary" onclick="earn()">Получить 200 монет</button>
+ </div>
+ <div id="result">Выбери свою рулетку!</div>
+</main>
+<script>
+let coins=1000;
+function update(){
+ document.getElementById('coins').textContent=coins;
+}
+function spin(cost,name){
+ if(coins<cost){
+  document.getElementById('result').textContent='Недостаточно монет!';
+  return;
+ }
+ coins-=cost;
+ const rewards=['Обычный скин','Редкий скин','Эпический скин','Легендарный скин'];
+ const reward=rewards[Math.floor(Math.random()*rewards.length)];
+ update();
+ document.getElementById('result').textContent=
+ '🎉 '+name+' — твоя награда: '+reward;
+}
+function earn(){
+ coins+=200;
+ update();
+ document.getElementById('result').textContent='Получено 200 монет!';
+}
+</script>
+</body>
+</html>
