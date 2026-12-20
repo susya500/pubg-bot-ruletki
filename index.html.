@@ -1,0 +1,327 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Lobby Spin</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#10151b;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:18px;background:#202b35;
+ display:flex;justify-content:space-between;
+ align-items:center;border-bottom:2px solid #d9a441;
+}
+.logo{font-size:21px;font-weight:bold;color:#eeb84b}
+.coins{background:#303c46;padding:10px;border-radius:12px}
+nav{display:flex;gap:7px;padding:10px;overflow:auto}
+nav button{
+ flex:1;min-width:70px;background:#293540;
+ color:white;border:0;padding:12px 5px;
+ border-radius:9px;font-weight:bold
+}
+nav button.active{background:#bd8730}
+main{padding:14px}
+.panel{
+ background:linear-gradient(145deg,#273642,#141c23);
+ border:1px solid #46515b;border-radius:15px;
+ padding:18px;margin-bottom:14px;
+}
+.hero{
+ height:230px;display:flex;flex-direction:column;
+ justify-content:center;align-items:center;
+ background:linear-gradient(135deg,#394b58,#171d23);
+ border-radius:14px;text-align:center;
+}
+.person{font-size:95px}
+h2{color:#efbd59;margin-top:0}
+button.action{
+ background:#d59b36;color:#171717;
+ border:0;border-radius:10px;padding:13px;
+ font-weight:bold;width:100%;margin-top:10px
+}
+button:disabled{opacity:.5}
+button:active{transform:scale(.97)}
+.grid{
+ display:grid;grid-template-columns:1fr 1fr;gap:10px
+}
+.skin{
+ background:#303c47;border-radius:12px;
+ padding:12px;text-align:center
+}
+.skin .emoji{font-size:43px}
+.small{color:#aeb9c1;font-size:12px}
+.reward{
+ font-size:75px;text-align:center;padding:25px;
+ transition:transform .2s
+}
+.reward.spinning{
+ animation:spinEffect .18s infinite alternate
+}
+@keyframes spinEffect{
+ from{transform:scale(.9) rotate(-8deg)}
+ to{transform:scale(1.15) rotate(8deg)}
+}
+.reward.winner{animation:winnerEffect .7s ease-in-out}
+@keyframes winnerEffect{
+ 0%{transform:scale(.3);opacity:0}
+ 60%{transform:scale(1.4);opacity:1}
+ 100%{transform:scale(1);opacity:1}
+}
+.rarity{
+ font-size:19px;font-weight:bold;color:#ffc94f;
+ text-align:center;text-shadow:0 0 12px #ff9d00
+}
+.rare-flash{animation:flash .7s ease-in-out}
+@keyframes flash{
+ 0%,100%{background:#273642}
+ 50%{background:#806027}
+}
+.hidden{display:none}
+footer{text-align:center;color:#82909a;padding:20px}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">LOBBY SPIN</div>
+ <div class="coins">🪙 <span id="coins">1000</span></div>
+</header>
+
+<nav>
+ <button class="active" onclick="show('lobby',this)">Лобби</button>
+ <button onclick="show('roulette',this)">Рулетки</button>
+ <button onclick="show('inventory',this)">Скины</button>
+ <button onclick="show('profile',this)">Профиль</button>
+</nav>
+
+<main>
+
+<section id="lobby">
+ <div class="panel hero">
+  <div class="person">🪖</div>
+  <h2>БОЕЦ</h2>
+  <div class="small">Добро пожаловать в Lobby Spin</div>
+ </div>
+
+ <div class="panel">
+  <h2>Главное меню</h2>
+  <p>🎁 Открывай контейнеры</p>
+  <p>🔫 Собирай редкие скины</p>
+  <p>👑 Создавай свою коллекцию</p>
+  <button class="action" onclick="show('roulette')">
+   ОТКРЫТЬ РУЛЕТКИ
+  </button>
+ </div>
+</section>
+
+<section id="roulette" class="hidden">
+ <div class="panel">
+  <h2>🎁 Рулетки</h2>
+  <p class="small">Используй виртуальные монеты</p>
+
+  <div class="grid">
+   <div class="skin">
+    <div class="emoji">🔫</div>
+    <b>Оружейный кейс</b>
+    <p>100 монет</p>
+    <button class="action case" onclick="spin(100)">ОТКРЫТЬ</button>
+   </div>
+
+   <div class="skin">
+    <div class="emoji">👕</div>
+    <b>Костюмный кейс</b>
+    <p>250 монет</p>
+    <button class="action case" onclick="spin(250)">ОТКРЫТЬ</button>
+   </div>
+
+   <div class="skin">
+    <div class="emoji">👑</div>
+    <b>Премиум кейс</b>
+    <p>500 монет</p>
+    <button class="action case" onclick="spin(500)">ОТКРЫТЬ</button>
+   </div>
+
+   <div class="skin">
+    <div class="emoji">🎒</div>
+    <b>Случайный кейс</b>
+    <p>150 монет</p>
+    <button class="action case" onclick="spin(150)">ОТКРЫТЬ</button>
+   </div>
+  </div>
+ </div>
+
+ <div class="panel" id="resultPanel">
+  <h2>Результат открытия</h2>
+  <div class="reward" id="reward">🎁</div>
+  <p id="result" style="text-align:center">Выбери рулетку!</p>
+ </div>
+</section>
+
+<section id="inventory" class="hidden">
+ <div class="panel">
+  <h2>🎒 Моя коллекция</h2>
+  <div class="grid" id="skins">
+   <div class="skin">
+    <div class="emoji">🔫</div>
+    Стандартное оружие
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="profile" class="hidden">
+ <div class="panel">
+  <div class="hero">
+   <div class="person">👤</div>
+   <h2 id="player">Игрок</h2>
+   <p>Уровень 1</p>
+  </div>
+
+  <h2>Статистика</h2>
+  <p>Открыто кейсов: <b id="opened">0</b></p>
+  <p>Собрано предметов: <b id="collected">0</b></p>
+  <p>Баланс: <b id="profileCoins">1000</b> монет</p>
+
+  <button class="action" onclick="earn()">
+   ПОЛУЧИТЬ 200 МОНЕТ
+  </button>
+ </div>
+</section>
+
+</main>
+
+<footer>FAN-MADE GAME • LOBBY SPIN</footer>
+
+<script>
+const tg=window.Telegram?.WebApp;
+tg?.ready();
+tg?.expand();
+
+let balance=1000;
+let opened=0;
+let collection=[];
+let spinning=false;
+
+if(tg?.initDataUnsafe?.user){
+ document.getElementById("player").textContent=
+ tg.initDataUnsafe.user.first_name || "Игрок";
+}
+
+const items=[
+ {name:"Огненный автомат",emoji:"🔥",rarity:"Мифический"},
+ {name:"Золотой костюм",emoji:"👑",rarity:"Легендарный"},
+ {name:"Тактический шлем",emoji:"🪖",rarity:"Эпический"},
+ {name:"Неоновое оружие",emoji:"🔫",rarity:"Легендарный"},
+ {name:"Боевой рюкзак",emoji:"🎒",rarity:"Редкий"},
+ {name:"Военный костюм",emoji:"🥷",rarity:"Эпический"},
+ {name:"Золотая маска",emoji:"🎭",rarity:"Мифический"}
+];
+
+function update(){
+ document.getElementById("coins").textContent=balance;
+ document.getElementById("profileCoins").textContent=balance;
+ document.getElementById("opened").textContent=opened;
+ document.getElementById("collected").textContent=collection.length;
+}
+
+function show(id,button){
+ document.querySelectorAll("main section")
+ .forEach(s=>s.classList.add("hidden"));
+
+ document.getElementById(id).classList.remove("hidden");
+
+ document.querySelectorAll("nav button")
+ .forEach(b=>b.classList.remove("active"));
+
+ if(button)button.classList.add("active");
+}
+
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+
+function renderInventory(){
+ document.getElementById("skins").innerHTML=
+ collection.map(x=>
+ '<div class="skin"><div class="emoji">'+x.emoji+
+ '</div><b>'+x.name+'</b><p class="small">'+
+ x.rarity+'</p></div>'
+ ).join("") || "Пока нет предметов";
+}
+
+async function spin(cost){
+ if(spinning)return;
+
+ if(balance<cost){
+  alert("Недостаточно монет!");
+  return;
+ }
+
+ spinning=true;
+
+ document.querySelectorAll(".case").forEach(b=>b.disabled=true);
+
+ balance-=cost;
+ opened++;
+ update();
+
+ const reward=document.getElementById("reward");
+ const result=document.getElementById("result");
+ const panel=document.getElementById("resultPanel");
+
+ reward.classList.remove("winner");
+ panel.classList.remove("rare-flash");
+ reward.classList.add("spinning");
+
+ result.textContent="ОТКРЫВАЕМ КЕЙС...";
+
+ for(let i=0;i<25;i++){
+  const random=items[Math.floor(Math.random()*items.length)];
+  reward.textContent=random.emoji;
+  await sleep(65+i*10);
+ }
+
+ const item=items[Math.floor(Math.random()*items.length)];
+
+ reward.classList.remove("spinning");
+ reward.classList.add("winner");
+
+ reward.textContent=item.emoji;
+
+ result.innerHTML=
+ "<b>"+item.name+"</b><br><span class='rarity'>"+
+ item.rarity+"</span>";
+
+ if(item.rarity==="Легендарный"||
+    item.rarity==="Мифический"){
+  panel.classList.add("rare-flash");
+ }
+
+ collection.push(item);
+ renderInventory();
+
+ tg?.HapticFeedback?.notificationOccurred("success");
+
+ update();
+
+ spinning=false;
+ document.querySelectorAll(".case").forEach(b=>b.disabled=false);
+}
+
+function earn(){
+ balance+=200;
+ update();
+ alert("Получено 200 виртуальных монет!");
+}
+
+update();
+</script>
+
+</body>
+</html>
